@@ -1063,10 +1063,22 @@ function renderShipments(data) {
   const cols    = data.cols    || [];
   const tactics = data.tactics || [];
 
-  // Link info
+  // Link info + tactic count
   const info = document.getElementById("ship-link-info");
-  if (_eventTactics.length && !document.getElementById("ship-tactic").value.trim()) {
-    info.innerHTML = `<div class="info-box">🔗 Showing shipments linked to <strong>${_eventTactics.length}</strong> Tactic ID(s) from Events filter.</div>`;
+  const rawTactic = document.getElementById("ship-tactic").value.trim();
+  const foundTactics = new Set(rows.map(r => String(r["TACTIC ID"] ?? "").trim()).filter(Boolean));
+  if (rawTactic) {
+    const tokens   = rawTactic.split(/[\s,]+/).filter(Boolean);
+    const unique   = parseInput(rawTactic);
+    const dupes    = tokens.length - unique.length;
+    const found    = unique.filter(t => foundTactics.has(t)).length;
+    const notFound = unique.length - found;
+    info.innerHTML = `<div class="info-box">🔢 Searching <strong>${unique.length}</strong> unique Tactic ID(s)`
+      + ` (${tokens.length} pasted, ${dupes} duplicate${dupes === 1 ? "" : "s"} removed) — `
+      + `<strong>${found}</strong> found in shipments, <strong>${notFound}</strong> not found.</div>`;
+  } else if (_eventTactics.length) {
+    const found = _eventTactics.filter(t => foundTactics.has(t)).length;
+    info.innerHTML = `<div class="info-box">🔗 Showing shipments linked to <strong>${_eventTactics.length}</strong> unique Tactic ID(s) from Events filter — <strong>${found}</strong> found in shipments.</div>`;
   } else {
     info.innerHTML = "";
   }
