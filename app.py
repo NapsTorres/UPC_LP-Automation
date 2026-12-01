@@ -334,12 +334,17 @@ def api_search():
 
     ev_clean = _drop_source(drop_index_like_columns(events_match))
     ref_clean = _drop_source(drop_index_like_columns(df_ref))
+    # Keep __source__ on event rows (not in cols) so the client can filter by file
+    ev_rows = _df_to_records(ev_clean)
+    if "__source__" in events_match.columns:
+        for row, src in zip(ev_rows, events_match["__source__"].tolist()):
+            row["__source__"] = src
     return jsonify({
         "ref":            _df_to_records(ref_clean),
         "ref_cols":       list(ref_clean.columns),
         "lps_from_ref":   lps_from_ref,
         "effective_lps":  effective_lps,
-        "events":         _df_to_records(ev_clean),
+        "events":         ev_rows,
         "events_cols":    list(ev_clean.columns),
         "filter_options": filter_options,
         "event_tactics":  (

@@ -644,10 +644,81 @@ function _evSortDateCol() {
   return null;
 }
 
+// ── Events source-file selector ─────────────────────
+let _evSources     = [];        // file names present in the loaded events
+let _evSelSources  = new Set(); // files currently selected for display
+
+function _evFileRows() {
+  if (_evSources.length === 0 || _evSelSources.size === _evSources.length) return _eventsAllRows;
+  return _eventsAllRows.filter(r => _evSelSources.has(r["__source__"]));
+}
+
+function _updateEvFileBtn() {
+  const btn = document.getElementById("ev-file-btn");
+  if (!btn) return;
+  const label = _evSources.length === 0 ? "Files"
+    : _evSelSources.size === _evSources.length ? `Files: All (${_evSources.length})`
+    : `Files: ${_evSelSources.size} of ${_evSources.length}`;
+  btn.textContent = label + " ▾";
+}
+
+function _rebuildEvFilePanel() {
+  const panel = document.getElementById("ev-file-panel");
+  if (!panel) return;
+  panel.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #f0f0f0">
+      <button class="cf-btn" id="ev-file-all">All</button>
+      <button class="cf-btn" id="ev-file-none">None</button>
+    </div>
+    ${_evSources.map(f => `
+      <label style="display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px;cursor:pointer">
+        <input type="checkbox" class="ev-file-cb" data-file="${escHtml(f)}" ${_evSelSources.has(f) ? "checked" : ""}>
+        ${escHtml(f)}
+      </label>`).join("")}`;
+
+  const apply = () => { _updateEvFileBtn(); _applyEventFilters(); };
+
+  panel.querySelectorAll(".ev-file-cb").forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) _evSelSources.add(cb.dataset.file);
+      else            _evSelSources.delete(cb.dataset.file);
+      apply();
+    });
+  });
+  panel.querySelector("#ev-file-all").addEventListener("click", () => {
+    _evSources.forEach(f => _evSelSources.add(f));
+    panel.querySelectorAll(".ev-file-cb").forEach(cb => cb.checked = true);
+    apply();
+  });
+  panel.querySelector("#ev-file-none").addEventListener("click", () => {
+    _evSelSources.clear();
+    panel.querySelectorAll(".ev-file-cb").forEach(cb => cb.checked = false);
+    apply();
+  });
+}
+
+function toggleEvFilePanel() {
+  const panel = document.getElementById("ev-file-panel");
+  if (!panel) return;
+  const isOpen = panel.style.display !== "none";
+  panel.style.display = isOpen ? "none" : "";
+  if (!isOpen) {
+    setTimeout(() => {
+      document.addEventListener("mousedown", function _close(e) {
+        if (!panel.contains(e.target) && e.target.id !== "ev-file-btn") {
+          panel.style.display = "none";
+          document.removeEventListener("mousedown", _close);
+        }
+      });
+    }, 0);
+  }
+}
+
 function _sortedEvRows() {
+  const base = _evFileRows();
   const col = _evSortDateCol();
-  if (!col) return _eventsAllRows;
-  return [..._eventsAllRows].sort((a, b) => {
+  if (!col) return base;
+  return [...base].sort((a, b) => {
     const av = Date.parse(a[col] ?? "") || 0;
     const bv = Date.parse(b[col] ?? "") || 0;
     return (bv - av) * _evSortDir * -1;   // _evSortDir -1 → newest(desc), 1 → oldest(asc)
@@ -682,6 +753,15 @@ function renderEvents(data) {
   _eventsAllCols = data.events_cols || [];
   _filterOptions = data.filter_options || {};
 
+  // Refresh the source-file selector; keep prior selection if the file list is unchanged
+  const sources = [...new Set(_eventsAllRows.map(r => r["__source__"]).filter(Boolean))].sort();
+  if (JSON.stringify(sources) !== JSON.stringify(_evSources)) {
+    _evSources    = sources;
+    _evSelSources = new Set(sources);
+  }
+  _rebuildEvFilePanel();
+  _updateEvFileBtn();
+
   // Clear widget filter selections when a fresh search is run so the table
   // resets fully (e.g. when the user clears the main UPC/LP input)
   Object.keys(_evFilterSel).forEach(col => { _evFilterSel[col] = new Set(); });
@@ -690,9 +770,9 @@ function renderEvents(data) {
   _applyEventFilters();   // route through widget filters so state is always consistent
   _updateEvSortBtn();
   // spend is already recalculated inside _applyEventFilters; also render from data for initial load
-  renderSpend(data.spend);
+  // (spend is recalculated in _applyEventFilters, which respects the file selector)
   // Show LP breakdown immediately using all loaded rows (no filter required)
-  _renderLpBreakdown(_eventsAllRows);
+  _renderLpBreakdown(_evFileRows());
 }
 
 function _visibleEvCols() {

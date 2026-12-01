@@ -233,6 +233,8 @@
     <h2>📊 Events Explorer</h2>
     <h3>📋 Events Table</h3>
     <div style="margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn-secondary btn-sm" id="ev-file-btn" onclick="toggleEvFilePanel()" title="Choose which events file(s) to show">Files ▾</button>
+      <div id="ev-file-panel" style="display:none;position:absolute;z-index:500;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:10px 14px;min-width:220px;max-height:260px;overflow-y:auto"></div>
       <button class="btn-secondary btn-sm" id="ev-col-toggle-btn" onclick="toggleEvColPanel()">Columns ▾</button>
       <button class="btn-secondary btn-sm" id="ev-sort-btn" onclick="toggleEvSort()" title="Toggle date sort order">📅 Newest first ↓</button>
       <div id="ev-col-panel" style="display:none;position:absolute;z-index:500;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:10px 14px;min-width:200px;max-height:260px;overflow-y:auto"></div>
