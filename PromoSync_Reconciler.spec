@@ -22,7 +22,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='UPC_LP_Tool',
+    name='PromoSync_Reconciler',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

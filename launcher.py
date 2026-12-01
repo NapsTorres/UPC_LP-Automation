@@ -34,7 +34,7 @@ def run_flask():
 
 if __name__ == "__main__":
     print("=" * 50)
-    print("  UPC / LP Search Portal")
+    print("  PromoSync Unified Excel & Shipment Reconciler")
     print(f"  Starting on {URL}")
     print("  Close this window to stop the app.")
     print("=" * 50)

@@ -1,5 +1,5 @@
 """
-build.py — run this once to produce dist/UPC_LP_Tool.exe
+build.py — run this once to produce dist/PromoSync_Reconciler.exe
 Usage:  python build.py
 """
 import os
@@ -31,20 +31,20 @@ cmd = [
     "--noconfirm",          # overwrite previous build without asking
     "--onefile",            # single .exe
     "--console",            # show console window (so user sees status)
-    "--name", "UPC_LP_Tool",
+    "--name", "PromoSync_Reconciler",
     *data_flags,
     "launcher.py",
 ]
 
-print("Building UPC_LP_Tool.exe …")
+print("Building PromoSync_Reconciler.exe …")
 print(" ".join(cmd))
 result = subprocess.run(cmd)
 
 if result.returncode == 0:
-    exe = os.path.join("dist", "UPC_LP_Tool.exe")
+    exe = os.path.join("dist", "PromoSync_Reconciler.exe")
     print("\nBuild complete!")
     print(f"    Executable: {os.path.abspath(exe)}")
-    print("\nShare 'dist/UPC_LP_Tool.exe' with your colleagues.")
+    print("\nShare 'dist/PromoSync_Reconciler.exe' with your colleagues.")
     print("They just double-click it -- no Python required.")
 else:
     print("\nBuild failed. Check the output above.")
